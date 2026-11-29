@@ -194,6 +194,22 @@ recording if you can.
 - Tested on stereo and 5.1 ATSC 3.0 broadcasts recorded from an HDHomeRun, and
   checked against Dolby's own decode of its test material (below).
 
+## New in the ninth release (v21.3-ac4.9)
+
+- **[Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-PVR) 21.3.0 is in all four
+  downloads.** It uses every tuner on your network as one pool: more than one HDHomeRun, and now
+  GTMEDIA's ATSC 3.0 tuners (the HDTV Converter X1, and the HDTV Mate USB stick) through GT Media
+  Tuner, which is coming soon as a separate download. A channel that two tuners receive can play from
+  either. See the add-on's
+  [More than one tuner](https://github.com/ferrellsl/Direct-Tuner-PVR#more-than-one-tuner).
+- [Direct Tuner Recorder](https://github.com/ferrellsl/Direct-Tuner-Recorder) 1.1.0 does the same for
+  recording with Kodi closed.
+- Tested: the add-on in Kodi on Windows, and the armv7 APK on a 32-bit Android box (an HDHomeRun CONNECT 4K and a
+  GTMEDIA X1 together, ATSC 1.0 and ATSC 3.0 with AC-4). The arm64 APK and the AppImage carry the same
+  add-on but weren't run on a device for this release.
+- Kodi and the AC-4 decoder are the same as in v21.3-ac4.8, including its Fire TV fix. The APKs are
+  signed with the same key, so they install over earlier ones.
+
 ## New in the eighth release (v21.3-ac4.8)
 
 - **Fixes AC-4 audio crashing Kodi on Fire TV sticks and other 32-bit Android
