@@ -75,7 +75,7 @@ Fire TV sticks run only 32-bit apps: use `Kodi-21.3-AC4-armv7.apk`.
 3. **Allow Downloader to install apps:** Settings > My Fire TV > Developer
    options > Install unknown apps > Downloader > On.
 4. **Download and install:** in Downloader, enter
-   `https://github.com/ferrellsl/kodi-ac4/releases/download/v21.3-ac4.4/Kodi-21.3-AC4-armv7.apk`
+   `https://github.com/ferrellsl/kodi-ac4/releases/latest/download/Kodi-21.3-AC4-armv7.apk`
    and choose **Install** when it finishes. Afterwards Downloader offers to
    delete the APK, which saves space; Kodi stays installed.
 
@@ -193,6 +193,16 @@ recording if you can.
   and the high-frequency extension (A-SPX), as ATSC 3.0 broadcasters send it.
 - Tested on stereo and 5.1 ATSC 3.0 broadcasts recorded from an HDHomeRun, and
   checked against Dolby's own decode of its test material (below).
+
+## New in the eighth release (v21.3-ac4.8)
+
+- **Fixes AC-4 audio crashing Kodi on Fire TV sticks and other 32-bit Android
+  devices.** A table in the AC-4 decoder wasn't aligned the way 32-bit ARM's fast math
+  code requires, so the armv7 build crashed as soon as it played an AC-4 channel.
+  Checked on a 32-bit Android box: the old build crashed on an ATSC 3.0 recording, and
+  the new one plays it through.
+- The arm64 APK is rebuilt with the same fix (64-bit ARM never crashed from this).
+  The Windows installer and the AppImage are the same files as in v21.3-ac4.7.
 
 ## New in the seventh release (v21.3-ac4.7)
 
