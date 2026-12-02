@@ -19,8 +19,9 @@ NextGen channels play without sound.
   downloads, it includes Direct Tuner PVR, turned off.
 - **Fire TV and 32-bit Android:** `Kodi-21.3-AC4-armv7.apk`, for Fire TV
   sticks and other devices that run only 32-bit apps. See
-  [Fire TV](#fire-tv) below. (Not yet tested on a Fire TV: please report how
-  it works.)
+  [Fire TV](#fire-tv) below. Tested by a user on a Fire TV Stick 4K Max (2nd
+  gen) and a Fire TV Cube (2nd gen): ATSC 3.0 channels play with picture and
+  sound, live and recorded through NextPVR.
 - **Linux:** `Kodi-21.3-AC4-x86_64.AppImage`, for 64-bit PCs with a
   distribution from 2022 or later. See [Linux](#linux) below. (So far tested
   only under WSL on Windows, not on real Linux hardware: please report how it
