@@ -11,7 +11,7 @@ NextGen channels play without sound.
 - **Windows:** `Kodi-21.3-AC4-x64-setup.exe`. It installs like the official
   Kodi 21.3 and replaces an existing Kodi 21 installation; your settings and
   library are kept. It includes the
-  [Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-PVR) add-on for
+  [Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-Suite) add-on for
   HDHomeRun tuners, turned off until you enable it.
 - **Android:** `Kodi-21.3-AC4-arm64.apk`, for 64-bit ARM devices (nearly all
   phones and tablets from the last several years) with Android 5.0 or later.
@@ -141,7 +141,7 @@ a PVR back end: a separate program that drives your tuner and hands the
 channels to Kodi.
 
 **With an HDHomeRun tuner, you may not need a separate back end.** Every download
-includes [Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-PVR),
+includes [Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-Suite),
 a pre-release add-on that gives you live TV, a guide, timeshift and recording,
 with no server and no SiliconDust subscription. On its own it records only while
 Kodi is open. To turn it on, go to **Add-ons > My add-ons > PVR clients > Direct
@@ -151,7 +151,7 @@ see the release notes.
 
 To record while Kodi is closed, and share one set of timers, recordings and tuners
 between every Kodi in the house, also install
-[Direct Tuner Recorder](https://github.com/ferrellsl/Direct-Tuner-Recorder) on one
+[Direct Tuner Recorder](https://github.com/ferrellsl/Direct-Tuner-Suite) on one
 always-on Windows computer. Each Kodi finds it by itself.
 
 This build has also been used with [NextPVR](https://www.nextpvr.com/) as the back
@@ -197,13 +197,13 @@ recording if you can.
 
 ## New in the ninth release (v21.3-ac4.9)
 
-- **[Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-PVR) 21.3.0 is in all four
+- **[Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-Suite) 21.3.0 is in all four
   downloads.** It uses every tuner on your network as one pool: more than one HDHomeRun, and now
   GTMEDIA's ATSC 3.0 tuners (the HDTV Converter X1, and the HDTV Mate USB stick) through GT Media
   Tuner, which is coming soon as a separate download. A channel that two tuners receive can play from
   either. See the add-on's
-  [More than one tuner](https://github.com/ferrellsl/Direct-Tuner-PVR#more-than-one-tuner).
-- [Direct Tuner Recorder](https://github.com/ferrellsl/Direct-Tuner-Recorder) 1.1.0 does the same for
+  [More than one tuner](https://github.com/ferrellsl/Direct-Tuner-Suite#tuners).
+- [Direct Tuner Recorder](https://github.com/ferrellsl/Direct-Tuner-Suite) 1.1.0 does the same for
   recording with Kodi closed.
 - Tested: the add-on in Kodi on Windows, and the armv7 APK on a 32-bit Android box (an HDHomeRun CONNECT 4K and a
   GTMEDIA X1 together, ATSC 1.0 and ATSC 3.0 with AC-4). The arm64 APK and the AppImage carry the same
@@ -223,9 +223,9 @@ recording if you can.
 
 ## New in the seventh release (v21.3-ac4.7)
 
-- **[Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-PVR) 21.2.0 is in
+- **[Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-Suite) 21.2.0 is in
   all four downloads.** It works with
-  [Direct Tuner Recorder](https://github.com/ferrellsl/Direct-Tuner-Recorder), an
+  [Direct Tuner Recorder](https://github.com/ferrellsl/Direct-Tuner-Suite), an
   optional recording service for SiliconDust HDHomeRun tuners that you install on one
   always-on Windows computer. With it, recordings happen whether or not Kodi is
   running, and every Kodi in the house shares the timers, recordings and tuners.
@@ -237,7 +237,7 @@ recording if you can.
 
 ## New in the sixth release (v21.3-ac4.6)
 
-- **[Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-PVR) 21.1.0 is now
+- **[Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-Suite) 21.1.0 is now
   in all four downloads**: the Windows installer, both Android APKs and the Linux
   AppImage. It's installed but turned off everywhere, so nothing changes unless you
   enable it.
@@ -253,7 +253,7 @@ recording if you can.
 ## New in the fifth release (v21.3-ac4.5)
 
 - **The Windows installer now includes
-  [Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-PVR)**, a
+  [Direct Tuner PVR](https://github.com/ferrellsl/Direct-Tuner-Suite)**, a
   pre-release add-on for HDHomeRun tuners. It's installed but turned off, so
   nothing changes unless you enable it. Its component in the installer can also
   be unticked.
@@ -349,10 +349,7 @@ The AC-4 support is one FFmpeg patch,
 [`patches/0006-ffmpeg-ac4-decoder.patch`](patches/0006-ffmpeg-ac4-decoder.patch),
 applied to the FFmpeg 6.0.1 that Kodi 21.3 builds. It contains Paul B Mahol's
 AC-4 decoder and raw AC-4 demuxer, ported to the FFmpeg 6.0 API, with the
-fixes above, and the hooks that make FFmpeg find AC-4 in MPEG-TS and MP4. The
-FFmpeg tree it comes from is the branch
-[`ffmpeg-6.0.1`](https://github.com/ferrellsl/ffmpeg-ac4/tree/ffmpeg-6.0.1) of
-[ferrellsl/ffmpeg-ac4](https://github.com/ferrellsl/ffmpeg-ac4). Kodi itself
+fixes above, and the hooks that make FFmpeg find AC-4 in MPEG-TS and MP4. Kodi itself
 is unchanged: tag `21.3-Omega` of [xbmc/xbmc](https://github.com/xbmc/xbmc).
 
 ## Building it yourself
