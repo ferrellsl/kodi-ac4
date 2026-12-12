@@ -1,0 +1,19 @@
+[B]Direct Tuner TV: privacy and source code[/B]
+
+[B]Privacy[/B]
+
+Direct Tuner TV has no accounts, advertising or usage tracking, and its developer does not collect any information about you. Settings, logs and recordings are stored on your own device or the folders you choose.
+
+Some features connect to other services, which see your IP address like any website you visit:
+- Live TV connects to the tuners on your own network. Channel logos and program guide data may come from the internet, depending on your tuner and guide settings.
+- The add-on browser downloads add-ons from the Kodi team's servers, and tells them which player and system you use so they can offer matching add-ons. Their privacy policy is at kodi.tv.
+- Weather, movie and music information, and any other add-ons you turn on, use their own services under their own policies.
+
+[B]Source code[/B]
+
+Direct Tuner TV is based on Kodi and is free software under the GNU General Public License, version 2 or later. It includes other components under their own licenses.
+
+Written offer: for at least three years after a release, we will give anyone who asks a complete machine-readable copy of the source code for the GPL and LGPL parts of that release, for no more than the cost of sending it. To ask, open an issue at:
+github.com/ferrellsl/Direct-Tuner-Suite/issues
+
+Direct Tuner TV is not affiliated with or endorsed by the Kodi Foundation. Kodi is a trademark of the Kodi Foundation.

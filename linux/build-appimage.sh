@@ -1,5 +1,5 @@
 #!/bin/bash
-# Kodi 21.3 "Omega" for Linux (x86_64) with AC-4 audio, as an AppImage.
+# Direct Tuner TV for Linux (x86_64), as an AppImage: based on Kodi 21.3 "Omega", with AC-4 audio.
 #
 # Run on Ubuntu 22.04 (also under WSL2) from this repository's linux folder. The AppImage then runs
 # on distributions at least as new (glibc 2.35 or later). First install Kodi's build dependencies
@@ -12,7 +12,7 @@
 #            package them): default PVR clients for NextPVR, TVHeadend, IPTV Simple and HDHomeRun,
 #            plus inputstream.adaptive and peripheral.joystick
 #
-# The AppImage ends up in $WORK as Kodi-21.3-AC4-x86_64.AppImage.
+# The AppImage ends up in $WORK as DirectTunerTV-21.3-x86_64.AppImage.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 WORK=${WORK:-$HOME/linux-kodi}
@@ -31,29 +31,26 @@ grep -q 0006-ffmpeg-ac4 cmake/modules/FindFFMPEG.cmake || \
     cmake/modules/FindFFMPEG.cmake
 grep -q 0006-ffmpeg-ac4 cmake/modules/FindFFMPEG.cmake
 cp "$HERE/../skin/ac4.png" addons/skin.estuary/media/flags/audiocodec/ac4.png
+# Fresh installs: Direct Tuner PVR turned on (an optional system add-on, so it can still be turned
+# off, and an upgrade keeps the user's choice) and "Use channel numbers from backend" on.
+grep -q pvr.directtuner system/addon-manifest.xml || patch -p1 -i "$HERE/../patches/0007-direct-tuner-defaults.patch"
 
-# Kodi (X11; it runs under Wayland desktops through XWayland)
-mkdir -p "$WORK/build" && cd "$WORK/build"
-cmake ../kodi -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \
-  -DCORE_PLATFORM_NAME=x11 -DAPP_RENDER_SYSTEM=gl -DENABLE_INTERNAL_FFMPEG=ON \
-  -DENABLE_INTERNAL_FLATBUFFERS=ON -DENABLE_TESTING=OFF
-cmake --build . -- -j"$JOBS"
-rm -rf "$APPDIR"
-DESTDIR="$APPDIR" cmake --install .
-
-# the binary add-ons, built against the Kodi just installed in the AppDir (pvr.iptvsimple wants
+# the binary add-ons, once, into their own folder and before the renaming below: they look for their
+# development kit under the name Kodi (pvr.iptvsimple wants
 # zlib 1.3.1 from zlib.net, which no longer has it: the same file comes from zlib's GitHub release)
-cd "$WORK/kodi"
+ADDONDIR=$WORK/addons
+if [ ! -d "$ADDONDIR/usr/lib/kodi/addons/pvr.nextpvr" ]; then
 make -C tools/depends/target/binary-addons clean >/dev/null 2>&1 || true
 mkdir -p tools/depends/target/binary-addons/native/build/download
 curl -sSLo tools/depends/target/binary-addons/native/build/download/zlib-1.3.1.tar.xz \
   https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.xz
-make -j"$JOBS" -C tools/depends/target/binary-addons PREFIX="$APPDIR/usr" ADDONS="$ADDONS"
+make -j"$JOBS" -C tools/depends/target/binary-addons PREFIX="$ADDONDIR/usr" ADDONS="$ADDONS"
 for a in $ADDONS; do
-  [ -d "$APPDIR/usr/lib/kodi/addons/$a" ] || { echo "add-on $a was not built"; exit 1; }
+  [ -d "$ADDONDIR/usr/lib/kodi/addons/$a" ] || { echo "add-on $a was not built"; exit 1; }
 done
+fi
 
-# Direct Tuner PVR (off until enabled in Kodi), from $DIRECTTUNER or its GitHub repository
+# Direct Tuner PVR (turned on in fresh installs), from $DIRECTTUNER or its GitHub repository
 if [ -z "$DIRECTTUNER" ]; then
   [ -d "$WORK/Direct-Tuner-PVR" ] || git clone --depth 1 https://github.com/ferrellsl/Direct-Tuner-PVR "$WORK/Direct-Tuner-PVR"
   DIRECTTUNER=$WORK/Direct-Tuner-PVR
@@ -61,7 +58,24 @@ fi
 cmake -S "$DIRECTTUNER" -B "$WORK/directtuner-build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX=/usr -DKODI_INCLUDE_DIR="$WORK/kodi/xbmc/addons/kodi-dev-kit/include"
 cmake --build "$WORK/directtuner-build" --target pvr.directtuner
-DESTDIR="$APPDIR" cmake --install "$WORK/directtuner-build"
+DESTDIR="$ADDONDIR" cmake --install "$WORK/directtuner-build"
+
+# Our own name and artwork (needs python3 with Pillow and qrcode: pip install pillow qrcode)
+grep -q DirectTunerTV version.txt || { git checkout -q version.txt; python3 "$HERE/../branding/apply_branding.py" .; }
+python3 "$HERE/../branding/apply_texts.py" .
+
+# Direct Tuner TV (X11; it runs under Wayland desktops through XWayland)
+mkdir -p "$WORK/dttv-build" && cd "$WORK/dttv-build"
+cmake ../kodi -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \
+  -DCORE_PLATFORM_NAME=x11 -DAPP_RENDER_SYSTEM=gl -DENABLE_INTERNAL_FFMPEG=ON \
+  -DENABLE_INTERNAL_FLATBUFFERS=ON -DENABLE_TESTING=OFF
+cmake --build . -- -j"$JOBS"
+rm -rf "$APPDIR"
+DESTDIR="$APPDIR" cmake --install .
+
+APPLIB=$APPDIR/usr/lib/directtunertv
+cp -a "$ADDONDIR/usr/lib/kodi/addons" "$APPLIB/"
+cp -a "$ADDONDIR/usr/share/kodi/addons/." "$APPDIR/usr/share/directtunertv/addons/"
 
 # Python's standard library (Kodi embeds the system's Python)
 PY=$(python3 -c 'import sys; print("python%d.%d" % sys.version_info[:2])')
@@ -70,22 +84,22 @@ mkdir -p "$APPDIR/usr/lib/$PY"
   --exclude='__pycache__' -cf - .) | tar -xf - -C "$APPDIR/usr/lib/$PY"
 
 # what starts it: Kodi's files are found through its KODI_* variables, and its settings are kept
-# in ~/.kodi-ac4 (not ~/.kodi, which another Kodi may be using) unless KODI_DATA says otherwise
-BIN=$(cd "$APPDIR/usr/lib/kodi" && ls kodi-x11 kodi.bin 2>/dev/null | head -1)
-[ -n "$BIN" ] || { echo "no Kodi binary in $APPDIR/usr/lib/kodi"; exit 1; }
+# in ~/.directtunertv (copied from ~/.kodi-ac4, our earlier builds' folder, on the first start) unless KODI_DATA says otherwise
+BIN=$(cd "$APPLIB" && ls directtunertv-x11 directtunertv.bin 2>/dev/null | head -1)
+[ -n "$BIN" ] || { echo "no program in $APPLIB"; exit 1; }
 cat > "$WORK/AppRun" <<EOF
 #!/bin/sh
 HERE="\$(dirname "\$(readlink -f "\$0")")"
-export KODI_HOME="\$HERE/usr/share/kodi"
-export KODI_BIN_HOME="\$HERE/usr/lib/kodi"
-export KODI_BINADDON_PATH="\$HERE/usr/lib/kodi/addons"
-export KODI_DATA="\${KODI_DATA:-\$HOME/.kodi-ac4}"
+export KODI_HOME="\$HERE/usr/share/directtunertv"
+export KODI_BIN_HOME="\$HERE/usr/lib/directtunertv"
+export KODI_BINADDON_PATH="\$HERE/usr/lib/directtunertv/addons"
+export KODI_DATA="\${KODI_DATA:-\$HOME/.directtunertv}"
+[ -e "\$KODI_DATA" ] || [ ! -d "\$HOME/.kodi-ac4" ] || cp -a "\$HOME/.kodi-ac4" "\$KODI_DATA"
 export PYTHONHOME="\$HERE/usr"
-export PATH="\$HERE/usr/lib/kodi:\$PATH"
-exec "\$HERE/usr/lib/kodi/$BIN" "\$@"
+export PATH="\$HERE/usr/lib/directtunertv:\$PATH"
+exec "\$HERE/usr/lib/directtunertv/$BIN" "\$@"
 EOF
 chmod +x "$WORK/AppRun"
-sed -i 's/^Name=Kodi$/Name=Kodi (AC-4)/' "$APPDIR/usr/share/applications/kodi.desktop"
 
 # the libraries it needs, then the AppImage
 cd "$WORK"
@@ -95,14 +109,14 @@ cd "$WORK"
   chmod +x linuxdeploy-x86_64.AppImage
 }
 EXTRA=()
-for f in "$APPDIR/usr/lib/kodi/kodi-xrandr"; do [ -f "$f" ] && EXTRA+=(--executable "$f"); done
-export APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=1 LDAI_OUTPUT=Kodi-21.3-AC4-x86_64.AppImage
+for f in "$APPDIR/usr/lib/directtunertv/directtunertv-xrandr"; do [ -f "$f" ] && EXTRA+=(--executable "$f"); done
+export APPIMAGE_EXTRACT_AND_RUN=1 NO_STRIP=1 LDAI_OUTPUT=DirectTunerTV-21.3-x86_64.AppImage
 ./linuxdeploy-x86_64.AppImage --appdir "$APPDIR" \
-  --executable "$APPDIR/usr/lib/kodi/$BIN" "${EXTRA[@]}" \
-  --deploy-deps-only "$APPDIR/usr/lib/kodi/addons" \
+  --executable "$APPDIR/usr/lib/directtunertv/$BIN" "${EXTRA[@]}" \
+  --deploy-deps-only "$APPDIR/usr/lib/directtunertv/addons" \
   --deploy-deps-only "$APPDIR/usr/lib/$PY/lib-dynload" \
-  --desktop-file "$APPDIR/usr/share/applications/kodi.desktop" \
-  --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/kodi.png" \
+  --desktop-file "$APPDIR/usr/share/applications/directtunertv.desktop" \
+  --icon-file "$APPDIR/usr/share/icons/hicolor/256x256/apps/directtunertv.png" \
   --custom-apprun "$WORK/AppRun" \
   --output appimage
-ls -la "$WORK/Kodi-21.3-AC4-x86_64.AppImage"
+ls -la "$WORK/DirectTunerTV-21.3-x86_64.AppImage"
