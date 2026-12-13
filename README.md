@@ -24,8 +24,8 @@ Kodi itself, please visit [kodi.tv/donate](https://kodi.tv/donate).
   only under WSL on Windows, not on real Linux hardware: please report how it
   works.)
 
-All of them include the Direct Tuner PVR add-on for network tuners, turned off
-until you enable it.
+All of them include the Direct Tuner PVR add-on for network tuners, turned on
+in new installs.
 
 **Coming from "Kodi with AC-4 audio"?**
 
@@ -56,8 +56,9 @@ doesn't touch a Kodi you already have.
    unknown developer, or offers to scan it, choose **Install anyway**. Every
    app from outside the Play Store gets this warning.
 5. **Open Direct Tuner TV** and let it finish its first-run setup.
-6. **Live TV:** set up your PVR back end's client add-on, as described in
-   [Before you start](#before-you-start-live-tv-needs-a-back-end) below. On
+6. **Live TV:** Direct Tuner PVR is already on and looks for your network
+   tuners by itself. For another PVR back end, set up its client add-on, as
+   described in [Before you start](#before-you-start-live-tv-needs-a-back-end) below. On
    your home network, or through a VPN to it, the back end's local address
    works the same as at home.
 
@@ -150,9 +151,8 @@ channels to Direct Tuner TV.
 includes Direct Tuner PVR,
 a pre-release add-on that gives you live TV, a guide, timeshift and recording,
 with no server and no SiliconDust subscription. On its own it records only while
-Direct Tuner TV is open. To turn it on, go to **Add-ons > My add-ons > PVR clients > Direct
-Tuner PVR > Enable**, then disable any other PVR client you use. The add-on's README
-covers its settings. On Linux and Android it has been tested less than on Windows:
+Direct Tuner TV is open. It's turned on in new installs. If you use another PVR client instead,
+turn it off under **Add-ons > My add-ons > PVR clients > Direct Tuner PVR > Disable**. On Linux and Android it has been tested less than on Windows:
 see the release notes.
 
 To record while Direct Tuner TV is closed, and share one set of timers, recordings and tuners

@@ -58,7 +58,7 @@ cd "$WORK/kodi"
 [ -d "$WORK/xbmc-depends/$HOST-21-release/share/kodi/addons/peripheral.joystick" ] || \
   make -j"$(nproc)" -C tools/depends/target/binary-addons ADDONS="peripheral.joystick"
 
-# Direct Tuner PVR (off until enabled in Kodi), from $DIRECTTUNER or its GitHub repository. Kodi's
+# Direct Tuner PVR (turned on in fresh installs), from $DIRECTTUNER or its GitHub repository. Kodi's
 # "make apk" packs every add-on it finds in the depends prefix.
 if [ -z "$DIRECTTUNER" ]; then
   [ -d "$WORK/Direct-Tuner-PVR" ] || git clone --depth 1 https://github.com/ferrellsl/Direct-Tuner-PVR "$WORK/Direct-Tuner-PVR"
@@ -75,6 +75,20 @@ cd "$WORK/kodi"
 # Our own name and artwork (needs python3 with Pillow and qrcode: pip install pillow qrcode)
 grep -q DirectTunerTV version.txt || { git checkout -q version.txt; python3 "$HERE/../branding/apply_branding.py" .; }
 python3 "$HERE/../branding/apply_texts.py" .
+# The packaging copies everything in the depends prefix's share/kodi over our files. Only the add-ons
+# there are wanted: an earlier Kodi install in the same prefix would bring its settings and artwork back.
+python3 - <<'PY'
+p = 'tools/android/packaging/Makefile.in'
+t = open(p).read()
+ours = '\tcp -rfp $(PREFIX)/share/@APP_NAME_LC@/* ./assets\n'
+deps = '\tcp -rfp $(DEPENDS_PATH)/share/kodi/* ./assets || true\n'
+new = '\tmkdir -p assets/addons\n\tcp -rfp $(DEPENDS_PATH)/share/kodi/addons/* ./assets/addons || true\n' + ours
+for old in (ours + deps, deps + ours):
+    t = t.replace(old, new)
+if new not in t:
+    raise SystemExit('packaging Makefile.in has changed')
+open(p, 'w').write(t)
+PY
 
 # Direct Tuner TV
 mkdir -p "$BUILD" && cd "$BUILD"
@@ -98,4 +112,21 @@ if [ -z "$KODI_ANDROID_STORE_FILE" ]; then
   . "$K/directtunertv.env"
 fi
 make apk
+cd "$WORK/kodi"
+# the packed files must be ours: none that we changed or removed may be Kodi's
+python3 - "$WORK/kodi/directtunertvapp-$ABI-release.apk" <<'PY'
+import subprocess, sys, zipfile
+bad = []
+z = zipfile.ZipFile(sys.argv[1])
+names = set(z.namelist())
+changed = subprocess.run(['git', '-C', '.', 'diff', '--name-only', '-z', 'HEAD', '--',
+                          'system', 'addons', 'media', 'userdata'], capture_output=True, check=True).stdout.decode().split('\0')
+for f in filter(None, changed):
+    if 'assets/' + f in names:
+        if z.read('assets/' + f) == subprocess.run(['git', 'show', 'HEAD:' + f], capture_output=True).stdout:
+            bad.append(f)
+if bad:
+    raise SystemExit("the APK has Kodi's " + ', '.join(bad))
+print('checked', len(changed) - 1, 'changed files')
+PY
 ls -la "$WORK/kodi/directtunertvapp-$ABI-release.apk"
